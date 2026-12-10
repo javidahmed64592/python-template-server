@@ -36,6 +36,7 @@ from python_template_server.constants import (
 from python_template_server.middleware import (
     NginxProxyRedirectMiddleware,
     RequestLoggingMiddleware,
+    RootPathMiddleware,
     SecurityHeadersMiddleware,
 )
 from python_template_server.models import CustomJSONResponse, TemplateServerConfig
@@ -89,7 +90,6 @@ class TemplateServer(ABC):
             title=self.package_metadata["Name"],
             description=self.package_metadata["Summary"],
             version=self.package_metadata["Version"],
-            root_path=self.api_prefix,
             lifespan=self.lifespan,
             default_response_class=CustomJSONResponse,
         )
@@ -106,6 +106,7 @@ class TemplateServer(ABC):
         self._setup_cors()
         self._setup_rate_limiting()
         self._setup_routes()
+        self._setup_root_path()
         logger.info("Template server initialization complete!")
 
     @staticmethod
@@ -179,6 +180,14 @@ class TemplateServer(ABC):
             sys.exit(1)
         else:
             return config
+
+    def _setup_root_path(self) -> None:
+        """Set up root path middleware.
+
+        Added last so it is the outermost middleware and the root path is set before any other middleware runs.
+        """
+        self.app.add_middleware(RootPathMiddleware, root_path=self.api_prefix)
+        logger.info("Root path: %s", self.api_prefix)
 
     def _setup_request_logging(self) -> None:
         """Set up request logging middleware."""
