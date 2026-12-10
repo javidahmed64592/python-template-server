@@ -20,7 +20,7 @@ classifiers = [
 dependencies = [
     "cryptography>=51.0.1",
     "fastapi>=0.167.0",
-    "httpx>=0.29.0",
+    "httpx2>=2.18.1",
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.34",
     "slowapi>=0.1.10",
@@ -67,6 +67,7 @@ addopts = [
 env = [
     "NGINX_PROXY_URL=",
 ]
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 branch = true

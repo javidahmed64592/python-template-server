@@ -18,7 +18,7 @@ from starlette.status import HTTP_429_TOO_MANY_REQUESTS
 
 from python_template_server.constants import API_PREFIX
 from python_template_server.main import ExampleServer
-from python_template_server.middleware import RequestLoggingMiddleware, SecurityHeadersMiddleware
+from python_template_server.middleware import RequestLoggingMiddleware, RootPathMiddleware, SecurityHeadersMiddleware
 from python_template_server.models import (
     CustomJSONResponse,
     ResponseCode,
@@ -89,7 +89,17 @@ class TestTemplateServer:
         assert mock_template_server.app.title == mock_template_server.package_metadata["Name"]
         assert mock_template_server.app.description == mock_template_server.package_metadata["Summary"]
         assert mock_template_server.app.version == mock_template_server.package_metadata["Version"]
-        assert mock_template_server.app.root_path == API_PREFIX
+
+    def test_root_path_middleware_outermost(self, mock_template_server: TemplateServer) -> None:
+        """Test that the root path middleware is the outermost middleware with the API prefix."""
+        outermost = mock_template_server.app.user_middleware[0]
+        assert outermost.cls is RootPathMiddleware
+        assert outermost.kwargs == {"root_path": API_PREFIX}
+
+    def test_root_path_routing(self, mock_client: TestClient) -> None:
+        """Test that routes resolve both with and without the API prefix."""
+        assert mock_client.get(f"{API_PREFIX}/health").status_code == ResponseCode.OK
+        assert mock_client.get("/health").status_code == ResponseCode.OK
 
     def test_request_middleware_added(self, mock_template_server: TemplateServer) -> None:
         """Test that all middleware is added to the app."""
