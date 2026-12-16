@@ -77,5 +77,5 @@ class TemplateServerRouter(BaseRouter):
         """
         return GetAuthEnabledResponse(
             message="Authentication enabled status retrieved successfully.",
-            auth_enabled=self.proxy_url is not None,
+            auth_enabled=bool(self.proxy_url),
         )
