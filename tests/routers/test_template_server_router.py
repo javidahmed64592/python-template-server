@@ -66,10 +66,18 @@ class TestGetAuthEnabledEndpoint:
         """Provide a mock Request object."""
         return MagicMock(spec=Request)
 
+    @pytest.mark.parametrize(("proxy_url", "expected"), [("", False), ("https://app.example.com", True)])
     def test_get_auth_enabled(
-        self, mock_template_server_router: TemplateServerRouter, mock_request_object: Request
+        self,
+        mock_template_server_router: TemplateServerRouter,
+        mock_request_object: Request,
+        monkeypatch: pytest.MonkeyPatch,
+        proxy_url: str,
+        *,
+        expected: bool,
     ) -> None:
-        """Test the /auth_enabled endpoint method."""
+        """Test that authentication is only reported as enabled behind a proxy."""
+        monkeypatch.setattr(mock_template_server_router, "proxy_url", proxy_url)
         response = asyncio.run(mock_template_server_router.get_auth_enabled(mock_request_object))
-        assert isinstance(response.auth_enabled, bool)
+        assert response.auth_enabled is expected
         assert isinstance(response.timestamp, str)
