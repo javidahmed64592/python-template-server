@@ -1,6 +1,6 @@
 # Python Template Server
 
-The FastAPI base that pi-dashboard, cloud-server, python-steganographer, pi-mcp-server and cyber-query-ai are built on, and a GitHub template for new ones.
+The FastAPI base that pi-dashboard, python-steganographer, pi-mcp-server and cyber-query-ai are built on, and a GitHub template for new ones.
 Apps install it from this repository's `main` branch, so **a merge here reaches every app the next time its lock file is updated.** Treat changes to public names, configuration fields and middleware as breaking changes.
 
 ## Layout
