@@ -9,7 +9,7 @@
 <!-- omit from toc -->
 # Python Template Server
 
-A production-ready FastAPI server template with built-in authentication, rate limiting and security headers.
+A production-ready FastAPI server template with rate limiting and security headers, which runs behind [rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) for its login.
 This repository provides a solid foundation for building secure, observable FastAPI applications.
 
 <!-- omit from toc -->
@@ -20,12 +20,14 @@ This repository provides a solid foundation for building secure, observable Fast
   - [Installation](#installation)
   - [Configuration](#configuration)
   - [Managing the Container](#managing-the-container)
+- [Running Behind rocket-auth-server](#running-behind-rocket-auth-server)
 - [Using as a Template](#using-as-a-template)
 - [License](#license)
 
 ## Features
 
-- **TemplateServer Base Class**: Reusable foundation with middleware, auth, and rate limiting
+- **TemplateServer Base Class**: Reusable foundation with middleware and rate limiting
+- **No Login of Its Own**: rocket-auth-server's nginx handles it, and with `NGINX_PROXY_URL` set, requests that don't come through nginx are redirected there
 - **FastAPI Framework**: Modern, fast, async-ready web framework
 - **CORS Support**: Configurable cross-origin resource sharing for frontend integration
 - **Static File Serving**: FastAPI's StaticFiles mounting with custom 404.html support
@@ -77,6 +79,18 @@ docker compose logs -f python-template-server
 ```sh
 sudo usermod -aG docker ${USER}
 ```
+
+## Running Behind rocket-auth-server
+
+[rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) puts one login in front of every site on the home network. The apps built on this template run behind it, with no login of their own, so they must only be reachable through that nginx.
+
+This repository's `docker-compose.yml` publishes the port, so that you can try the server on its own. To put an app behind rocket-auth-server, add its container to the `authnet` Docker network, which rocket-auth-server creates, and remove its `ports:` section. Then start rocket-auth-server first, and follow its [guide to adding a protected site](https://github.com/javidahmed64592/rocket-auth-server#adding-a-new-protected-site), with:
+
+| Subdomain | Container | Port |
+| --- | --- | --- |
+| `template-server` | `python-template-server` | `PORT` in `.env`, `8000` by default |
+
+For an app, use its own container name, and its name without the `python-` prefix as the subdomain.
 
 ## Using as a Template
 

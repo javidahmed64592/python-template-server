@@ -70,7 +70,7 @@ def mock_cors_config_dict() -> dict:
         "allow_origins": ["https://example.com"],
         "allow_credentials": True,
         "allow_methods": ["GET"],
-        "allow_headers": ["Content-Type", "X-API-Key"],
+        "allow_headers": ["Content-Type"],
         "expose_headers": ["X-Custom-Header"],
         "max_age": 600,
     }
