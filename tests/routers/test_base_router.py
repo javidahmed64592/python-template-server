@@ -6,9 +6,11 @@ import pytest
 from fastapi import Request
 from fastapi.routing import APIRoute
 from slowapi import Limiter
+from starlette.routing import Match
 
 from python_template_server.models import BaseResponse
 from python_template_server.routers import BaseRouter
+from python_template_server.routers.base_router import RootPathRoute
 
 MOCK_RATE_LIMIT = "10/minute"
 
@@ -76,3 +78,34 @@ class TestAddRoutes:
         routes = [route.path for route in api_routes]
         for expected_route in ["/test/limited", "/test/unlimited"]:
             assert expected_route in routes
+
+
+class TestRootPathRoute:
+    """Unit tests for RootPathRoute."""
+
+    @pytest.mark.parametrize(
+        ("root_path", "path", "expected"),
+        [
+            ("/api", "/api/test/limited", Match.FULL),
+            ("/api", "/test/limited", Match.NONE),
+            ("/api", "/apiary/test/limited", Match.NONE),
+            ("", "/test/limited", Match.FULL),
+        ],
+    )
+    def test_matches(self, mock_router: MockRouter, root_path: str, path: str, expected: Match) -> None:
+        """Test that routes only match under the root path, when there is one.
+
+        :param MockRouter mock_router: The router with the routes
+        :param str root_path: The root path of the request
+        :param str path: The path of the request
+        :param Match expected: How the route should match
+        """
+        route = next(
+            route
+            for route in mock_router.router.routes
+            if isinstance(route, RootPathRoute) and route.path == "/test/limited"
+        )
+
+        scope = {"type": "http", "method": "GET", "root_path": root_path, "path": path}
+        match, _ = route.matches(scope)
+        assert match is expected
