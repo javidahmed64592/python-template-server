@@ -21,6 +21,7 @@ This repository provides a solid foundation for building secure, observable Fast
   - [Configuration](#configuration)
   - [Managing the Container](#managing-the-container)
 - [Running Behind rocket-auth-server](#running-behind-rocket-auth-server)
+  - [Trying It Without the Proxy](#trying-it-without-the-proxy)
 - [Using as a Template](#using-as-a-template)
 - [License](#license)
 
@@ -84,13 +85,24 @@ sudo usermod -aG docker ${USER}
 
 [rocket-auth-server](https://github.com/javidahmed64592/rocket-auth-server) puts one login in front of every site on the home network. The apps built on this template run behind it, with no login of their own, so they must only be reachable through that nginx.
 
-This repository's `docker-compose.yml` publishes the port, so that you can try the server on its own. To put an app behind rocket-auth-server, add its container to the `authnet` Docker network, which rocket-auth-server creates, and remove its `ports:` section. Then start rocket-auth-server first, and follow its [guide to adding a protected site](https://github.com/javidahmed64592/rocket-auth-server#adding-a-new-protected-site), with:
+The container publishes no ports, and joins the `authnet` Docker network, which rocket-auth-server creates, so start that one first. Then follow its [guide to adding a protected site](https://github.com/javidahmed64592/rocket-auth-server#adding-a-new-protected-site), with:
 
 | Subdomain | Container | Port |
 | --- | --- | --- |
 | `template-server` | `python-template-server` | `PORT` in `.env`, `8000` by default |
 
 For an app, use its own container name, and its name without the `python-` prefix as the subdomain.
+
+### Trying It Without the Proxy
+
+`docker-compose.dev.yml` is for local development and CI only. It publishes the port on `127.0.0.1` and gives the container a private network instead of `authnet`:
+
+```sh
+cp .env.example .env
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build -d
+```
+
+This publishes the server at <http://localhost:8000/api>, for this computer only.
 
 ## Using as a Template
 

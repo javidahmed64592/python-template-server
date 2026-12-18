@@ -21,7 +21,7 @@ Apps install it from this repository's `main` branch, so **a merge here reaches 
 
 ## Rules That Are Easy to Break
 
-- **There is no login here.** nginx handles it through rocket-auth-server. `/auth_enabled` only reports whether `NGINX_PROXY_URL` is set, which the sites use to show a log out button.
+- **There is no login here.** nginx handles it through rocket-auth-server. `/auth_enabled` only reports whether `NGINX_PROXY_URL` is set, which the sites use to show a log out button. The container publishes no ports and joins the external `authnet` network: anyone who can reach the port directly has full access, so never publish it beyond `127.0.0.1`.
 - **Middleware runs in reverse order of being added,** so the last one added runs first. `RootPathMiddleware` has to stay last in `__init__`.
 - **The root path is `/api` on every request.** Routes added through a `BaseRouter` use `RootPathRoute`, so `/tools` only answers on `/api/tools` and a page can have the same name. Routes added directly to `self.app`, such as pi-mcp-server's `/mcp`, answer both with and without `/api`, so don't rely on the request path for access checks.
 - **Static files are mounted at `/` after the routers,** and only if `static/index.html` exists. They hide any route added later.
@@ -38,7 +38,11 @@ uv run -m pytest                 # Run tests with coverage (minimum 80%)
 uv run -m ty check .             # Type checking
 uv run -m ruff check .           # Linting
 uv run -m ruff format .          # Formatting
-docker compose up --build -d     # Build and start in Docker
+
+# Docker, without needing nginx or the authnet network
+export COMPOSE_FILE=docker-compose.yml:docker-compose.dev.yml  # Publishes on 127.0.0.1 only
+docker compose up --build -d
+docker compose down
 ```
 
 ## Conventions
