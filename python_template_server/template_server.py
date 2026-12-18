@@ -34,7 +34,6 @@ from python_template_server.constants import (
     STATIC_DIR,
 )
 from python_template_server.middleware import (
-    NginxProxyRedirectMiddleware,
     RequestLoggingMiddleware,
     RootPathMiddleware,
     SecurityHeadersMiddleware,
@@ -101,7 +100,6 @@ class TemplateServer(ABC):
 
         logger.info("Setting up server features...")
         self._setup_request_logging()
-        self._setup_nginx_proxy_redirect()
         self._setup_security_headers()
         self._setup_cors()
         self._setup_rate_limiting()
@@ -193,22 +191,6 @@ class TemplateServer(ABC):
         """Set up request logging middleware."""
         self.app.add_middleware(RequestLoggingMiddleware)
         logger.info("Request logging: ENABLED")
-
-    def _setup_nginx_proxy_redirect(self) -> None:
-        """Set up nginx proxy redirect middleware."""
-        if not self.nginx_proxy_url:
-            logger.info("Nginx proxy redirect: DISABLED")
-            return
-
-        self.app.add_middleware(
-            NginxProxyRedirectMiddleware,
-            proxy_url=self.nginx_proxy_url,
-        )
-
-        logger.info(
-            "Nginx proxy redirect: ENABLED | URL=%s",
-            self.nginx_proxy_url,
-        )
 
     def _setup_security_headers(self) -> None:
         """Set up security headers middleware."""

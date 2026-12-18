@@ -7,7 +7,7 @@ Apps install it from this repository's `main` branch, so **a merge here reaches 
 
 - `python_template_server/template_server.py` - `TemplateServer`, the base class
 - `python_template_server/routers/` - `BaseRouter`, and `TemplateServerRouter` with `/health`, `/config` and `/auth_enabled`
-- `python_template_server/middleware/` - Request logging, nginx redirect, security headers and root path
+- `python_template_server/middleware/` - Request logging, security headers and root path
 - `python_template_server/db/` - `BaseDatabaseManager`, for SQLite through SQLModel
 - `python_template_server/models.py` - Configuration and response models
 - `python_template_server/main.py` - `ExampleServer`, the smallest working app
@@ -27,7 +27,6 @@ Apps install it from this repository's `main` branch, so **a merge here reaches 
 - **Static files are mounted at `/` after the routers,** and only if `static/index.html` exists. They hide any route added later.
 - **`load_config()` writes the checked configuration back** to `config.json`, so new fields appear there with their defaults.
 - **Rate limits only cover routes added with `limited=True`.** Static files and routes added directly aren't limited.
-- **`NginxProxyRedirectMiddleware` trusts any `X-Forwarded-Proto` header.** It sends people to the right address, but isn't access control.
 
 ## Commands
 
