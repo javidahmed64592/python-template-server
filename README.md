@@ -28,7 +28,7 @@ This repository provides a solid foundation for building secure, observable Fast
 ## Features
 
 - **TemplateServer Base Class**: Reusable foundation with middleware and rate limiting
-- **No Login of Its Own**: rocket-auth-server's nginx handles it, and with `NGINX_PROXY_URL` set, requests that don't come through nginx are redirected there
+- **No Login of Its Own**: rocket-auth-server's nginx handles it, and the container publishes no ports, so nginx is the only way in
 - **FastAPI Framework**: Modern, fast, async-ready web framework
 - **CORS Support**: Configurable cross-origin resource sharing for frontend integration
 - **Static File Serving**: FastAPI's StaticFiles mounting with custom 404.html support

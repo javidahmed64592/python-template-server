@@ -18,9 +18,6 @@ The server has no login of its own.
 It runs behind `rocket-auth-server <https://github.com/javidahmed64592/rocket-auth-server>`_, whose nginx asks for a login before it passes a request on.
 Nothing but nginx may be able to reach the server's port.
 
-When ``NGINX_PROXY_URL`` is set, requests that don't come through nginx are redirected to that address, apart from those from ``127.0.0.1``.
-The server recognises nginx's requests by their ``X-Forwarded-Proto`` header, which a client can also send itself, so the redirect is a convenience and doesn't protect the server.
-
 ``GET /api/auth_enabled`` says whether ``NGINX_PROXY_URL`` is set, so that a frontend can show a log out button behind nginx.
 
 Request Logging
