@@ -46,6 +46,7 @@ def mock_package_metadata() -> Generator[PackageMetadata]:
 MOCK_INDEX_CONTENT = "<html><body><h1>Test SPA</h1></body></html>"
 MOCK_NOT_FOUND_CONTENT = "<html><body><h1>404 Not Found</h1></body></html>"
 MOCK_DIRECTORY_INDEX_CONTENT = "<html><body><h1>Directory Index</h1></body></html>"
+MOCK_HEALTH_PAGE_CONTENT = "<html><body><h1>Health Page</h1></body></html>"
 
 
 @pytest.fixture
@@ -69,6 +70,10 @@ def mock_template_server(
 
         (mock_tmp_static_path / "directory").mkdir(parents=True, exist_ok=True)
         (mock_tmp_static_path / "directory" / "index.html").write_text(MOCK_DIRECTORY_INDEX_CONTENT)
+
+        # A page with the same name as an API route
+        (mock_tmp_static_path / "health").mkdir(parents=True, exist_ok=True)
+        (mock_tmp_static_path / "health" / "index.html").write_text(MOCK_HEALTH_PAGE_CONTENT)
         yield ExampleServer(
             config_filepath=mock_tmp_config_path, static_dir=mock_tmp_static_path, config=mock_template_server_config
         )
@@ -97,9 +102,15 @@ class TestTemplateServer:
         assert outermost.kwargs == {"root_path": API_PREFIX}
 
     def test_root_path_routing(self, mock_client: TestClient) -> None:
-        """Test that routes resolve both with and without the API prefix."""
-        assert mock_client.get(f"{API_PREFIX}/health").status_code == ResponseCode.OK
-        assert mock_client.get("/health").status_code == ResponseCode.OK
+        """Test that API routes only answer under the API prefix, leaving the same path without it to the pages."""
+        response = mock_client.get(f"{API_PREFIX}/health")
+        assert response.status_code == ResponseCode.OK
+        assert response.headers["content-type"].startswith("application/json")
+
+        for path in ["/health", "/health/"]:
+            response = mock_client.get(path)
+            assert response.status_code == ResponseCode.OK
+            assert response.content.decode() == MOCK_HEALTH_PAGE_CONTENT
 
     def test_request_middleware_added(self, mock_template_server: TemplateServer) -> None:
         """Test that all middleware is added to the app."""
