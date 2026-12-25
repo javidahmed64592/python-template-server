@@ -19,12 +19,12 @@ classifiers = [
 ]
 dependencies = [
     "cryptography>=51.0.1",
-    "fastapi>=0.168.4",
+    "fastapi>=0.168.5",
     "httpx2>=2.18.2",
     "python-dotenv>=1.2.4",
     "python-multipart>=0.0.37",
     "slowapi>=0.1.10",
-    "sqlmodel>=0.0.51",
+    "sqlmodel>=0.0.52",
     "template-python @ git+https://github.com/javidahmed64592/template-python.git",
     "uvicorn>=0.58.0",
 ]
